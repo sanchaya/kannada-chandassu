@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="kn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ಛಂದಸ್ಸು ಸಂಚಯ</title>
+    <meta
+      name="description"
+      content="Kannada chandassu analysis portal with Sanchaya corpus samples, Kannada transliteration, annotations, and pada lookups."
+    />
+    <link rel="icon" type="image/png" href="/assets/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="https://fonts.sanchaya.net/img/apple-touch-icon.png" />
+    <link rel="stylesheet" href="https://fonts.sanchaya.net/css/fonts.css" />
+    <link rel="stylesheet" href="/vendor/jquery.ime/css/jquery.ime.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__brand">
+          <img class="hero__logo" src="/assets/sanchaya-logo.png" alt="Sanchaya" />
+          <div>
+            <h1>ಛಂದಸ್ಸು ಸಂಚಯ</h1>
+            <p class="hero__subtitle">ಕನ್ನಡ ಛಂದಸ್ಸಿನ ವಿಶ್ಲೇಷಣೆ</p>
+          </div>
+        </div>
+        <nav class="hero__nav" aria-label="ಸಂಚಯ ಕೊಂಡಿಗಳು">
+          <a class="hero__nav-link" href="https://sanchaya.org" target="_blank" rel="noreferrer">sanchaya.org</a>
+          <a class="hero__nav-link" href="https://sanchifoundation.org" target="_blank" rel="noreferrer">sanchifoundation.org</a>
+        </nav>
+      </header>
+
+      <nav class="tab-bar" aria-label="ಮುಖ್ಯ ವಿಭಾಗಗಳು">
+        <button class="tab-button is-active" type="button" data-tab="analyzer">ವಿಶ್ಲೇಷಕ</button>
+        <button class="tab-button" type="button" data-tab="samples">ಮಾದರಿಗಳು</button>
+        <button class="tab-button" type="button" data-tab="guides">ಛಂದಸ್ಸು ವಿವರಣೆ</button>
+      </nav>
+
+      <section class="tab-panel is-active" data-panel="analyzer">
+        <main class="layout">
+          <section class="panel panel--editor">
+            <div class="panel__header">
+              <div>
+                <p class="eyebrow">ನಮೂದು</p>
+                <h2>ಪದ್ಯ ನಮೂದಿಸಿ</h2>
+              </div>
+              <div class="header-actions">
+                <label class="checkbox">
+                  <input id="lastGuruToggle" type="checkbox" checked />
+                  <span>ಪಾದಾಂತ್ಯವನ್ನು ಗುರು ಎಂದು ಪರಿಗಣಿಸಿ</span>
+                </label>
+              </div>
+            </div>
+
+            <textarea
+              id="poemInput"
+              spellcheck="false"
+              placeholder="ಇಲ್ಲಿ ಪದ್ಯ ಅಥವಾ ವಚನವನ್ನು ಅಂಟಿಸಿ. Kannada transliteration ಕೂಡ ಬಳಸಬಹುದು."
+            ></textarea>
+
+            <div class="editor-actions">
+              <button id="analyzeButton" class="primary-button" type="button">ವಿಶ್ಲೇಷಿಸಿ</button>
+              <button id="clearButton" class="ghost-button" type="button">ಅಳಿಸಿ</button>
+            </div>
+
+            <div class="callout">
+              <strong>ಗಮನಿಸಿ:</strong> `ಪರಿಶೀಲನೆ` ಗುರುತು ಇರುವ ಛಂದಸ್ಸುಗಳಿಗೆ ಪ್ರಸ್ತುತ ಊಹಾತ್ಮಕ ಅಥವಾ ತಾತ್ಕಾಲಿಕ ನಿಯಮಗಳನ್ನು ಬಳಸಲಾಗಿದೆ.
+              ಮಾದರಿ ಪದ್ಯಗಳನ್ನೆಲ್ಲಾ ಸಂಚಯ ತಾಣಗಳಿಂದ ಮಾತ್ರ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.
+            </div>
+          </section>
+
+          <section class="panel panel--results">
+            <div class="panel__header">
+              <div>
+                <p class="eyebrow">ವಿಶ್ಲೇಷಣೆ</p>
+                <h2>ಪರಿಣಾಮ</h2>
+              </div>
+            </div>
+
+            <div id="analysisState" class="empty-state">
+              ಪದ್ಯವನ್ನು ವಿಶ್ಲೇಷಿಸಿದ ನಂತರ ಇಲ್ಲಿ ಛಂದಸ್ಸು, ಲಘು-ಗುರು, ಮತ್ತು ಪದಾರ್ಥ ಸಹಾಯ ಕಾಣಿಸುತ್ತದೆ.
+            </div>
+
+            <div id="analysisResult" class="hidden">
+              <div class="result-card">
+                <div class="result-card__top">
+                  <div>
+                    <div id="bestMatchName" class="result-title">ಗುರುತಿಸಲಾಗಿಲ್ಲ</div>
+                    <div id="bestMatchMeta" class="result-meta"></div>
+                  </div>
+                  <div id="confidenceBadge" class="badge">none</div>
+                </div>
+                <p id="bestMatchExplanation" class="result-explanation"></p>
+              </div>
+
+              <div class="summary-grid" id="summaryGrid"></div>
+
+              <div class="table-card">
+                <div class="table-card__header">
+                  <div>
+                    <h3>ಪಾದ ವಿವರ</h3>
+                    <p>ಪದದ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿದರೆ `pada.sanchaya.net` ನಿಂದ ಅರ್ಥ ತೋರಿಸಲಾಗುತ್ತದೆ.</p>
+                  </div>
+                  <div class="lg-legend" aria-label="ಲಘು ಗುರು ಸೂಚಕರು">
+                    <span class="lg-legend__item"><span class="lg-chip lg-chip--l">⏑</span> ಲಘು</span>
+                    <span class="lg-legend__item"><span class="lg-chip lg-chip--g">–</span> ಗುರು</span>
+                  </div>
+                </div>
+                <div id="padaRows" class="pada-rows"></div>
+              </div>
+
+              <div class="table-card">
+                <div class="table-card__header">
+                  <h3>ಹತ್ತಿರದ ಹೊಂದಾಣಿಕೆಗಳು</h3>
+                </div>
+                <div id="candidateList" class="candidate-list"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </section>
+
+      <section class="tab-panel" data-panel="samples">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">ಮಾದರಿ ಸಂಕಲನ</p>
+              <h2>ಸಂಚಯ ಮಾದರಿ ಸಂಗ್ರಹ</h2>
+            </div>
+          </div>
+          <div id="catalogGroups" class="catalog-groups"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="guides">
+        <section class="panel">
+          <div class="panel__header">
+            <div>
+              <p class="eyebrow">ವಿವರಣೆಗಳು</p>
+              <h2>ಛಂದಸ್ಸು ವಿವರಗಳು</h2>
+            </div>
+          </div>
+          <div class="callout">
+            ಪ್ರತಿಯೊಂದು ಛಂದಸ್ಸಿಗೂ ಪ್ರತ್ಯೇಕ ವಿವರಣೆ ಪುಟ ಸಿದ್ಧವಾಗಿದೆ. ಕುಟುಂಬ, ಪಾದ ವಿನ್ಯಾಸ, ಮಾತ್ರೆ-ಆಧಾರಿತ ಸೂಚನೆ, ಮತ್ತು ಸಂಚಯದ ಮಾದರಿ ಪದ್ಯವನ್ನು ಅಲ್ಲಿ ನೋಡಬಹುದು.
+          </div>
+          <div id="guideGroups" class="catalog-groups"></div>
+        </section>
+      </section>
+
+      <footer class="site-footer">
+        <p>Copyright © ಸಂಚಯ 2011-2026</p>
+      </footer>
+    </div>
+
+    <div id="wordPopup" class="word-popup hidden" role="dialog" aria-live="polite"></div>
+
+    <script src="/vendor/jquery/jquery.min.js"></script>
+    <script src="/vendor/jquery.ime/jquery.ime.min.js"></script>
+    <script>
+      window.imeConfig = { imePath: '/vendor/jquery.ime/' };
+    </script>
+    <script async src="https://hypothes.is/embed.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+  </html>

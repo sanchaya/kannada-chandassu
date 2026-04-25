@@ -1,0 +1,20 @@
+{
+  "name": "kannada-chandassu",
+  "version": "1.0.0",
+  "description": "Kannada chandassu analysis portal with Sanchaya samples and pada lookups",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "express": "^5.2.1",
+    "jquery": "^4.0.0",
+    "jquery.ime": "^0.2.0-2"
+  }
+}
