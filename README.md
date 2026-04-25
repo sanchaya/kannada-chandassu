@@ -102,6 +102,7 @@ This means the app is already useful as an exploratory and editorial aid, but so
 
 ```text
 .
+├── ecosystem.config.js
 ├── package.json
 ├── package-lock.json
 ├── server.js
@@ -245,6 +246,210 @@ Before production deployment, it is worth reviewing:
 - cache policy for static assets
 - CORS/network expectations for third-party integrations
 - editorial review of every `ಪರಿಶೀಲನೆ` metre entry
+
+## Production Deployment With PM2 And Nginx
+
+The simplest production setup is:
+
+- Node.js app running on localhost with PM2
+- Nginx reverse proxy on ports `80` and `443`
+- domain `chandassu.sanchaya.net` pointing to the server
+
+### 1. Prepare The Server
+
+Install system packages:
+
+```bash
+sudo apt update
+sudo apt install -y nginx
+```
+
+Install Node.js and npm using your preferred method. Node.js 18+ is recommended.
+
+Install PM2 globally:
+
+```bash
+sudo npm install -g pm2
+```
+
+### 2. Clone The Repository
+
+```bash
+cd /var/www
+sudo mkdir -p /var/www/chandassu
+sudo chown -R $USER:$USER /var/www/chandassu
+cd /var/www/chandassu
+git clone https://github.com/sanchaya/kannada-chandassu.git .
+```
+
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Set The Production Port
+
+The app already respects `process.env.PORT`, so in production it is better to bind it to a local-only port such as `4173` or `3001`.
+
+Example:
+
+```bash
+PORT=4173 npm start
+```
+
+For PM2, the port is usually configured in the PM2 app definition instead of exporting it manually each time.
+
+### 5. Start The App With PM2
+
+You can run it directly:
+
+```bash
+PORT=4173 pm2 start server.js --name kannada-chandassu
+```
+
+Or use an ecosystem file.
+
+Included in this repository as `ecosystem.config.js`:
+
+```js
+module.exports = {
+  apps: [
+    {
+      name: 'kannada-chandassu',
+      script: './server.js',
+      cwd: '/var/www/chandassu',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+        PORT: 4173,
+      },
+    },
+  ],
+};
+```
+
+Then start it with:
+
+```bash
+pm2 start ecosystem.config.js
+```
+
+Useful PM2 commands:
+
+```bash
+pm2 status
+pm2 logs kannada-chandassu
+pm2 restart kannada-chandassu
+pm2 stop kannada-chandassu
+pm2 delete kannada-chandassu
+```
+
+Enable PM2 on boot:
+
+```bash
+pm2 startup
+pm2 save
+```
+
+### 6. Configure Nginx
+
+Create an Nginx site config:
+
+```bash
+sudo nano /etc/nginx/sites-available/chandassu.sanchaya.net
+```
+
+Use a config like this:
+
+```nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name chandassu.sanchaya.net;
+
+    client_max_body_size 10M;
+
+    location / {
+        proxy_pass http://127.0.0.1:4173;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+```
+
+Enable the site:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/chandassu.sanchaya.net /etc/nginx/sites-enabled/chandassu.sanchaya.net
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+### 7. Enable HTTPS
+
+If you are using Let’s Encrypt with Certbot:
+
+```bash
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d chandassu.sanchaya.net
+```
+
+After that, Certbot will usually update the Nginx config automatically to redirect HTTP to HTTPS.
+
+### 8. Update Workflow On The Server
+
+For future deployments:
+
+```bash
+cd /var/www/chandassu
+git pull origin main
+npm install
+pm2 restart kannada-chandassu
+```
+
+If you use `ecosystem.config.js`, restart with:
+
+```bash
+pm2 restart ecosystem.config.js --update-env
+```
+
+### 9. Basic Health Checks
+
+Check that the Node app is listening:
+
+```bash
+pm2 logs kannada-chandassu
+curl http://127.0.0.1:4173/api/catalog
+```
+
+Check that Nginx is serving the public domain:
+
+```bash
+curl -I http://chandassu.sanchaya.net
+curl -I https://chandassu.sanchaya.net
+```
+
+### 10. Notes Specific To This App
+
+- `jquery-ime` and other frontend assets are served from the app itself and from external Sanchaya/font sources
+- `hypothes.is` is loaded from its hosted embed script
+- word meanings are fetched server-side from `pada.sanchaya.net`
+- because this app depends on outbound requests to `pada.sanchaya.net`, the server should be allowed normal outbound HTTPS access
+
+### 11. Recommended Production Improvements
+
+- run the app under a dedicated deployment user instead of `root`
+- keep the project in a fixed path such as `/var/www/chandassu`
+- add log rotation for PM2 logs
+- optionally add a firewall rule for `80` and `443` only
+- consider adding a small `/health` endpoint later if you want load-balancer or uptime-monitor integration
 
 ## Validation Done In This Build
 
