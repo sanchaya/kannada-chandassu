@@ -7,6 +7,18 @@ function escHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
+function renderWordTokens(text) {
+  return text
+    .split(/(\s+)/)
+    .map((token) => {
+      if (!token.trim()) return token;
+      const lookupWord = token.replace(/[^\u0C80-\u0CFF]/g, '');
+      if (!lookupWord) return escHtml(token);
+      return `<button class="word-chip" type="button" data-word="${escHtml(lookupWord)}">${escHtml(token)}</button>`;
+    })
+    .join('');
+}
+
 function statusPillClass(status) {
   return `status-pill status-pill--${status}`;
 }
@@ -76,6 +88,52 @@ function buildRuleHints(meter) {
   }
 
   return hints;
+}
+
+function renderSamplePoem(text) {
+  return text
+    .split('\n')
+    .map((line) => `<div class="sample-poem__line">${renderWordTokens(line)}</div>`)
+    .join('');
+}
+
+async function showWordPopup(word, target) {
+  const popup = document.getElementById('wordPopup');
+  popup.classList.remove('hidden');
+  popup.innerHTML = '<div class="empty-state" style="margin:0">ಪದಾರ್ಥ ತರಲಾಗುತ್ತಿದೆ...</div>';
+
+  const rect = target.getBoundingClientRect();
+  popup.style.left = `${Math.min(window.innerWidth - 380, Math.max(12, rect.left))}px`;
+  popup.style.top = `${Math.min(window.innerHeight - 260, rect.bottom + 10)}px`;
+
+  try {
+    const response = await fetch(`/api/pada?word=${encodeURIComponent(word)}`);
+    const payload = await response.json();
+
+    if (!response.ok) {
+      popup.innerHTML = `<div class="empty-state" style="margin:0">${escHtml(payload.error || 'ಪದಾರ್ಥ ಸಿಗಲಿಲ್ಲ.')}</div>`;
+      return;
+    }
+
+    const meanings = payload.meanings.length
+      ? `<ul>${payload.meanings
+          .map((item) => `<li><strong>${escHtml(item.meaning)}</strong>${item.description ? ` - ${escHtml(item.description)}` : ''}</li>`)
+          .join('')}</ul>`
+      : '<p class="sample-note">ಅರ್ಥ ಲಭ್ಯವಿಲ್ಲ.</p>';
+
+    const related = payload.related.length
+      ? `<p class="sample-note"><strong>ಸಂಬಂಧಿತ ಪದಗಳು:</strong> ${payload.related.map(escHtml).join(', ')}</p>`
+      : '';
+
+    popup.innerHTML = `
+      <h4>${escHtml(payload.word)}</h4>
+      ${meanings}
+      ${related}
+      <a class="popup-link" href="${escHtml(payload.sourceUrl)}" target="_blank" rel="noreferrer">pada.sanchaya.net ನಲ್ಲಿ ತೆರೆ</a>
+    `;
+  } catch (error) {
+    popup.innerHTML = `<div class="empty-state" style="margin:0">${escHtml(error.message)}</div>`;
+  }
 }
 
 async function loadMeterPage() {
@@ -148,7 +206,8 @@ async function loadMeterPage() {
                   <p>${escHtml(sample.author)} • ${escHtml(sample.site)}</p>
                 </div>
               </div>
-              <pre class="sample-poem">${escHtml(sample.text)}</pre>
+              <div class="sample-poem">${renderSamplePoem(sample.text)}</div>
+              <p class="sample-note">ಪದ್ಯದ ಪದಗಳ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿದರೆ pada.sanchaya.net ನಿಂದ ಅರ್ಥ ತೋರಿಸಲಾಗುತ್ತದೆ.</p>
               <p class="meter-copy">${escHtml(sample.note)}</p>
               <div class="card-actions">
                 <a class="sample-button sample-button--link" href="${escHtml(sample.sourceUrl)}" target="_blank" rel="noreferrer">ಮೂಲ ತಾಣ ನೋಡಿ</a>
@@ -165,3 +224,19 @@ async function loadMeterPage() {
 }
 
 loadMeterPage();
+
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLElement && target.closest('.word-chip')) {
+    const chip = target.closest('.word-chip');
+    if (chip instanceof HTMLElement) {
+      showWordPopup(chip.dataset.word || '', chip);
+    }
+    return;
+  }
+
+  if (!(target instanceof HTMLElement) || !target.closest('.word-popup')) {
+    const popup = document.getElementById('wordPopup');
+    if (popup) popup.classList.add('hidden');
+  }
+});
