@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ಛಂದಸ್ಸು ಸಂಚಯ</title>
+    <title>ಛಂದಸ್ಸು ಸಂಚಯ | ಕನ್ನಡ ಛಂದಸ್ಸಿನ ವಿಶ್ಲೇಷಣೆ</title>
     <meta
       name="description"
       content="Kannada chandassu analysis portal with Sanchaya corpus samples, Kannada transliteration, annotations, and pada lookups."
@@ -17,24 +17,21 @@
   <body>
     <div class="page-shell">
       <header class="hero">
-        <div class="hero__brand">
-          <img class="hero__logo" src="/assets/sanchaya-logo.png" alt="Sanchaya" />
-          <div>
+        <a class="hero__brand" href="/" aria-label="ಛಂದಸ್ಸು ಸಂಚಯ ಮುಖ್ಯಪುಟ">
+          <img class="hero__logo" src="/assets/favicon-32x32.png" alt="Sanchaya" />
+          <div class="hero__brand-copy">
             <h1>ಛಂದಸ್ಸು ಸಂಚಯ</h1>
-            <p class="hero__subtitle">ಕನ್ನಡ ಛಂದಸ್ಸಿನ ವಿಶ್ಲೇಷಣೆ</p>
+            <span class="hero__subtitle hero__subtitle--inline">ಕನ್ನಡ ಛಂದಸ್ಸಿನ ವಿಶ್ಲೇಷಣೆ</span>
           </div>
-        </div>
-        <nav class="hero__nav" aria-label="ಸಂಚಯ ಕೊಂಡಿಗಳು">
-          <a class="hero__nav-link" href="https://sanchaya.org" target="_blank" rel="noreferrer">sanchaya.org</a>
-          <a class="hero__nav-link" href="https://sanchifoundation.org" target="_blank" rel="noreferrer">sanchifoundation.org</a>
+        </a>
+        <nav class="hero__nav" aria-label="ಮುಖ್ಯ ಸಂಚರಣೆ">
+          <button class="tab-button hero__nav-link is-active" type="button" data-tab="analyzer">ವಿಶ್ಲೇಷಕ</button>
+          <button class="tab-button hero__nav-link" type="button" data-tab="samples">ಮಾದರಿಗಳು</button>
+          <button class="tab-button hero__nav-link" type="button" data-tab="guides">ಛಂದಸ್ಸು ವಿವರಣೆ</button>
+          <a class="hero__nav-link" href="https://sanchaya.org" target="_blank" rel="noreferrer">ಸಂಚಯ</a>
+          <a class="hero__nav-link" href="https://sanchifoundation.org" target="_blank" rel="noreferrer">ಸಂಚಿ ಫೌಂಡೇಶನ್</a>
         </nav>
       </header>
-
-      <nav class="tab-bar" aria-label="ಮುಖ್ಯ ವಿಭಾಗಗಳು">
-        <button class="tab-button is-active" type="button" data-tab="analyzer">ವಿಶ್ಲೇಷಕ</button>
-        <button class="tab-button" type="button" data-tab="samples">ಮಾದರಿಗಳು</button>
-        <button class="tab-button" type="button" data-tab="guides">ಛಂದಸ್ಸು ವಿವರಣೆ</button>
-      </nav>
 
       <section class="tab-panel is-active" data-panel="analyzer">
         <main class="layout">
@@ -64,7 +61,7 @@
             </div>
 
             <div class="callout">
-              <strong>ಗಮನಿಸಿ:</strong> `ಪರಿಶೀಲನೆ` ಗುರುತು ಇರುವ ಛಂದಸ್ಸುಗಳಿಗೆ ಪ್ರಸ್ತುತ ಊಹಾತ್ಮಕ ಅಥವಾ ತಾತ್ಕಾಲಿಕ ನಿಯಮಗಳನ್ನು ಬಳಸಲಾಗಿದೆ.
+              <strong>ಗಮನಿಸಿ:</strong> 'ಪರಿಶೀಲನೆ' ಗುರುತು ಇರುವ ಛಂದಸ್ಸುಗಳಿಗೆ ಪ್ರಸ್ತುತ ಊಹಾತ್ಮಕ ಅಥವಾ ತಾತ್ಕಾಲಿಕ ನಿಯಮಗಳನ್ನು ಬಳಸಲಾಗಿದೆ.
               ಮಾದರಿ ಪದ್ಯಗಳನ್ನೆಲ್ಲಾ ಸಂಚಯ ತಾಣಗಳಿಂದ ಮಾತ್ರ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ.
             </div>
           </section>
@@ -128,7 +125,27 @@
               <h2>ಸಂಚಯ ಮಾದರಿ ಸಂಗ್ರಹ</h2>
             </div>
           </div>
-          <div id="catalogGroups" class="catalog-groups"></div>
+          <div class="callout">
+            ಕುಟುಂಬವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ; ನಂತರ ಅದರೊಳಗಿನ ಛಂದಸ್ಸು tabs ಮೂಲಕ ಮಾದರಿಯನ್ನು ನೋಡಿ, ವಿಶ್ಲೇಷಕಕ್ಕೆ ತುಂಬಿಸಿ, ಅಥವಾ ವಿವರ ಪುಟಕ್ಕೆ ಹೋಗಿ.
+          </div>
+          <div class="sample-browser-toolbar">
+            <label class="sample-search" for="sampleSearch">
+              <span>ಛಂದಸ್ಸು, ಕವಿ, ಅಥವಾ ತಾಣ ಹುಡುಕಿ</span>
+              <input id="sampleSearch" type="search" placeholder="ಉದಾ: ಸರ್ವಜ್ಞ, ಕುಸುಮ, ranna" />
+            </label>
+            <label class="sample-filter" for="sampleStatusFilter">
+              <span>ದೃಢೀಕರಣ ಹಂತ</span>
+              <select id="sampleStatusFilter">
+                <option value="all">ಎಲ್ಲವೂ</option>
+                <option value="verified">ದೃಢೀಕೃತ</option>
+                <option value="heuristic">ಊಹಾತ್ಮಕ</option>
+                <option value="verify">ಪರಿಶೀಲನೆ ಬೇಕಿದೆ</option>
+              </select>
+            </label>
+            <button id="sampleSearchClear" class="ghost-button sample-search-clear" type="button">ಹುಡುಕಾಟ ಅಳಿಸಿ</button>
+          </div>
+          <div id="sampleBrowserMeta" class="sample-browser-meta"></div>
+          <div id="sampleBrowser" class="sample-browser"></div>
         </section>
       </section>
 
@@ -148,7 +165,7 @@
       </section>
 
       <footer class="site-footer">
-        <p>Copyright © ಸಂಚಯ 2011-2026</p>
+        <p>Copyright © ಸಂಚಯ Since 2010</p>
       </footer>
     </div>
 

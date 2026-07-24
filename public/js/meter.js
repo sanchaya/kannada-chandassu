@@ -147,7 +147,7 @@ async function loadMeterPage() {
     const sample = payload.samples.find((item) => item.meterKey === meterKey);
 
     if (!meter) {
-      document.title = 'ಛಂದಸ್ಸು ಸಿಗಲಿಲ್ಲ';
+      document.title = 'ಛಂದಸ್ಸು ಸಂಚಯ | ಛಂದಸ್ಸು ಸಿಗಲಿಲ್ಲ';
       container.innerHTML = '<div class="empty-state">ಅಭ್ಯರ್ಥಿತ ಛಂದಸ್ಸಿನ ಪುಟ ಸಿಗಲಿಲ್ಲ.</div>';
       return;
     }
